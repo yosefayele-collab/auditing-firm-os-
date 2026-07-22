@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0F1417;
+  --surface: #171D21;
+  --surface-raised: #1E2529;
+  --border: #2A3237;
+  --text-primary: #E8EAE6;
+  --text-muted: #8B959A;
+  --text-faint: #5A6367;
+
+  --verified: #5B8C6E;
+  --verified-bg: #1A2620;
+  --pending: #C9963B;
+  --pending-bg: #29220F;
+  --risk: #B5533C;
+  --risk-bg: #2A1913;
+  --info: #5B7B9C;
+  --info-bg: #16202A;
+
+  --accent: #5B8C6E;
+  --radius: 10px;
+}
+
+[data-theme="light"] {
+  --bg: #F7F5F1;
+  --surface: #FFFFFF;
+  --surface-raised: #FCFBF9;
+  --border: #E4E0D8;
+  --text-primary: #1C211F;
+  --text-muted: #6B716D;
+  --text-faint: #9A9E9A;
+
+  --verified: #3F7955;
+  --verified-bg: #E7F0E9;
+  --pending: #A6741E;
+  --pending-bg: #F5EBD6;
+  --risk: #9C4632;
+  --risk-bg: #F5E4DE;
+  --info: #3E638A;
+  --info-bg: #E4EBF1;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-verified: var(--verified);
+  --color-verified-bg: var(--verified-bg);
+  --color-pending: var(--pending);
+  --color-pending-bg: var(--pending-bg);
+  --color-risk: var(--risk);
+  --color-risk-bg: var(--risk-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-manrope);
+  --font-mono: var(--font-plex-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+}
+.tick svg { width: 100%; height: 100%; }
+
+::selection {
+  background: var(--verified);
+  color: var(--bg);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--verified);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
