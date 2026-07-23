@@ -3,20 +3,21 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { api, apiLogout } from "@/lib/api";
+import { permsFor } from "@/lib/permissions";
 import type { User, Notification } from "@/lib/types";
 import { ThemeToggle } from "@/app/components/ThemeToggle";
 import { Tick } from "@/app/components/Tick";
 
-const NAV = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/engagements", label: "Engagements" },
-  { href: "/clients", label: "Clients" },
-  { href: "/workpapers", label: "Workpapers" },
-  { href: "/findings", label: "Findings" },
-  { href: "/tasks", label: "Tasks" },
-  { href: "/documents", label: "Documents" },
-  { href: "/reports", label: "Reports" },
-];
+const NAV_LABELS: Record<string, string> = {
+  "/dashboard": "Dashboard",
+  "/engagements": "Engagements",
+  "/clients": "Clients",
+  "/workpapers": "Workpapers",
+  "/findings": "Findings",
+  "/tasks": "Tasks",
+  "/documents": "Documents",
+  "/reports": "Reports",
+};
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -32,21 +33,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       router.replace("/login");
       return;
     }
-    api
-      .get<User>("/api/users/me")
-      .then((u) => {
-        setUser(u);
-        setLoading(false);
-      })
+    api.get<User>("/api/users/me")
+      .then((u) => { setUser(u); setLoading(false); })
       .catch(() => router.replace("/login"));
 
-    api
-      .get<Notification[]>("/api/notifications?unreadOnly=true")
+    api.get<Notification[]>("/api/notifications?unreadOnly=true")
       .then((n) => setUnread(n.length))
       .catch(() => {});
-  }, [router]);
+  }, [router, pathname]);
 
-  if (loading) {
+  if (loading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center" style={{ background: "var(--bg)" }}>
         <span className="text-sm" style={{ color: "var(--text-muted)" }}>Loading…</span>
@@ -54,35 +50,30 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
+  const perms = permsFor(user.role);
+
   return (
     <div className="flex min-h-screen" style={{ background: "var(--bg)" }}>
-      <aside
-        className="flex w-56 flex-shrink-0 flex-col border-r px-4 py-6"
-        style={{ borderColor: "var(--border)" }}
-      >
+      <aside className="flex w-56 flex-shrink-0 flex-col border-r px-4 py-6" style={{ borderColor: "var(--border)" }}>
         <div className="mb-8 flex items-center gap-2 px-2">
-          <span className="tick h-4 w-4" style={{ color: "var(--verified)" }}>
-            <Tick />
-          </span>
-          <span className="text-sm font-semibold" style={{ fontFamily: "var(--font-display)" }}>
-            Audit OS
-          </span>
+          <span className="tick h-4 w-4" style={{ color: "var(--verified)" }}><Tick /></span>
+          <span className="text-sm font-semibold" style={{ fontFamily: "var(--font-display)" }}>Audit OS</span>
         </div>
 
         <nav className="flex flex-col gap-1 text-sm">
-          {NAV.map((item) => {
-            const active = pathname.startsWith(item.href);
+          {perms.nav.map((href) => {
+            const active = pathname.startsWith(href);
             return (
               <Link
-                key={item.href}
-                href={item.href}
+                key={href}
+                href={href}
                 className="rounded-lg px-3 py-2 transition-colors"
                 style={{
                   background: active ? "var(--surface-raised)" : "transparent",
                   color: active ? "var(--text-primary)" : "var(--text-muted)",
                 }}
               >
-                {item.label}
+                {NAV_LABELS[href]}
               </Link>
             );
           })}
@@ -91,30 +82,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="mt-auto flex flex-col gap-3 px-2">
           <Link
             href="/notifications"
-            className="flex items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors"
+            className="flex items-center justify-between rounded-lg px-3 py-2 text-sm"
             style={{ color: "var(--text-muted)" }}
           >
             <span>Notifications</span>
             {unread > 0 && (
-              <span
-                className="rounded-full px-1.5 py-0.5 text-xs"
-                style={{ background: "var(--risk-bg)", color: "var(--risk)" }}
-              >
+              <span className="rounded-full px-1.5 py-0.5 text-xs" style={{ background: "var(--risk-bg)", color: "var(--risk)" }}>
                 {unread}
               </span>
             )}
           </Link>
 
-          {user && (
-            <div className="rounded-lg px-3 py-2" style={{ background: "var(--surface)" }}>
-              <p className="truncate text-xs font-medium" style={{ color: "var(--text-primary)" }}>
-                {user.full_name}
-              </p>
-              <p className="text-xs" style={{ color: "var(--text-faint)" }}>
-                {user.role.replace(/_/g, " ")}
-              </p>
-            </div>
-          )}
+          <div className="rounded-lg px-3 py-2.5" style={{ background: "var(--surface)" }}>
+            <p className="truncate text-xs font-medium" style={{ color: "var(--text-primary)" }}>{user.full_name}</p>
+            <p className="text-xs" style={{ color: "var(--verified)" }}>{perms.label}</p>
+            <p className="mt-1.5 text-[11px] leading-snug" style={{ color: "var(--text-faint)" }}>{perms.summary}</p>
+          </div>
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -134,7 +117,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           className="flex items-center justify-center gap-2 border-b py-1.5 text-xs"
           style={{ background: "var(--pending-bg)", color: "var(--pending)", borderColor: "var(--border)" }}
         >
-          <span>Interactive demo · sample data · resets on refresh</span>
+          <span>Interactive demo · viewing as <strong>{perms.label}</strong> · sample data, resets on refresh</span>
         </div>
         <main className="px-8 py-8">{children}</main>
       </div>

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { Client, User } from "@/lib/types";
+import { permsFor } from "@/lib/permissions";
 import { Card, Button, EmptyState, Field, TextInput } from "@/app/components/ui";
 
 export default function ClientsPage() {
@@ -20,7 +21,7 @@ export default function ClientsPage() {
   }
   useEffect(() => { load().catch(() => {}); }, []);
 
-  const canCreate = me && ["super_admin", "partner", "manager"].includes(me.role);
+  const canCreate = me ? permsFor(me.role).canCreateClient : false;
 
   async function create() {
     if (!form.companyName.trim()) return;

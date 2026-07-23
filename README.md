@@ -40,6 +40,21 @@ npm run dev
 ```
 Open http://localhost:3000.
 
+## What differs by role (this is the demo's main point)
+
+| | Partner | Manager | Senior Auditor | Auditor |
+|---|---|---|---|---|
+| Sees | Whole firm | Whole firm | Only their engagements | Only their engagements |
+| Nav items | 8 | 8 | 6 | 5 |
+| Add clients / engagements | Yes | Yes | No | No |
+| Assign tasks | Yes | Yes | No | No |
+| Raise findings | Yes | Yes | Yes | No |
+| Review workpapers | Yes | Yes | No | No |
+| **Final approval** | **Yes** | No | No | No |
+
+Switching roles genuinely changes the sidebar, the data, and the available
+buttons — not just a heading.
+
 ## How to demo it to a client
 
 1. On the login screen, **choose a role** — start as **Yonas Alemu (Auditor)**.
